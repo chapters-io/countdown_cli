@@ -1,0 +1,124 @@
+call :doit 1 0.0
+call :doit 1 0.0
+call :doit 1 0.0
+call :doit 1 0.0
+call :doit 1 0.0
+call :doit 1 0.0
+call :doit 1 0.0
+call :doit 1 0.0
+call :doit 1 0.0
+call :doit 1 0.0
+call :doit 1 0.0
+
+echo "delete 2 emails"
+pause
+
+call :doit 1 1.0
+call :doit 1 1.0
+call :doit 1 1.0
+call :doit 1 1.0
+call :doit 1 1.0
+call :doit 1 1.0
+call :doit 1 1.0
+call :doit 1 1.0
+call :doit 1 1.0
+call :doit 1 1.0
+call :doit 1 1.0
+
+echo "delete 2 emails"
+pause
+
+call :doit 2 2.0
+call :doit 2 2.0
+call :doit 2 2.0
+call :doit 2 2.0
+call :doit 2 2.0
+call :doit 2 2.0
+call :doit 2 2.0
+call :doit 2 2.0
+call :doit 2 2.0
+call :doit 2 2.0
+call :doit 2 2.0
+
+echo "delete 4 emails"
+pause
+
+
+call :doit 3 3.0
+call :doit 3 3.0
+call :doit 3 3.0
+call :doit 3 3.0
+call :doit 3 3.0
+call :doit 3 3.0
+call :doit 3 3.0
+call :doit 3 3.0
+call :doit 3 3.0
+call :doit 3 3.0
+call :doit 3 3.0
+
+echo "delete 6 emails"
+pause
+
+call :doit 4 4.0
+call :doit 4 4.0
+call :doit 4 4.0
+call :doit 4 4.0
+call :doit 4 4.0
+call :doit 4 4.0
+call :doit 4 4.0
+call :doit 4 4.0
+call :doit 4 4.0
+call :doit 4 4.0
+call :doit 4 4.0
+
+echo "delete 8 emails"
+pause
+
+
+call :doit 5 5.0
+call :doit 5 5.0
+call :doit 5 5.0
+call :doit 5 5.0
+call :doit 5 5.0
+call :doit 5 5.0
+call :doit 5 5.0
+call :doit 5 5.0
+call :doit 5 5.0
+call :doit 5 5.0
+call :doit 5 5.0
+
+echo "delete 10 emails"
+pause
+
+
+call :doit 6 6.0
+call :doit 6 6.0
+call :doit 6 6.0
+call :doit 6 6.0
+call :doit 6 6.0
+call :doit 6 6.0
+call :doit 6 6.0
+call :doit 6 6.0
+call :doit 6 6.0
+call :doit 6 6.0
+call :doit 6 6.0
+
+echo "delete 12 emails"
+pause
+
+
+call :doit 7 7.0
+call :doit 7 7.0
+call :doit 7 7.0
+call :doit 7 7.0
+call :doit 7 7.0
+call :doit 7 7.0
+call :doit 7 7.0
+call :doit 7 7.0
+call :doit 7 7.0
+call :doit 7 7.0
+call :doit 7 7.0
+
+echo "delete 14 emails"
+pause
+

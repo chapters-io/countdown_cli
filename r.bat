@@ -1,4 +1,5 @@
 @echo off
-call py countdown.py %1 T
+call python countdown.py %1 T
 cls
 call cat todo.txt -l
+pause

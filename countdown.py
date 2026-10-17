@@ -23,7 +23,20 @@ class CountdownTimer:
             self.paused = False
             self.pbar.write("Continuing...")
 
-    def stop(self):
+    def confirm_stop(self):
+        self.pbar.write("Are you sure you want to stop? (y/n)")
+        while True:
+            if msvcrt.kbhit():
+                key = msvcrt.getch().decode('utf-8', errors='ignore').lower()
+                if key in ('y', '\r', '\n'):
+                    return True
+                if key in ('n', '\x1b'):
+                    self.pbar.write("Continuing countdown...")
+                    return False
+
+    def stop(self, confirm=True):
+        if confirm and not self.confirm_stop():
+            return False
         self.stopped = True
         self.pbar.write("Stopping...")
         pygame.mixer.music.stop()
@@ -56,7 +69,7 @@ class CountdownTimer:
                 if msvcrt.kbhit():
                     key = msvcrt.getch().decode('utf-8').lower()
                     if key == 'x':
-                        self.stop()
+                        self.stop(confirm=False)
                 time.sleep(0.1)
 
 
