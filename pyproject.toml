@@ -1,0 +1,25 @@
+[project]
+name = "countdown-cli"
+version = "0.1.0"
+description = "A vibe-coded cli countdown timer"
+readme = "README.md"
+# Target CPython 3.13. Pinned as a narrow range because pygame has no prebuilt
+# wheels for 3.14+, so installing on a newer interpreter falls back to an sdist
+# build that requires MSVC.
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "tqdm",
+    "pygame>=2.5.0",
+]
+
+[project.scripts]
+# Not "countdown": .PY is in PATHEXT, so a script named countdown would be
+# shadowed by countdown.py in the project root and never run.
+countdown-timer = "countdown:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["countdown"]

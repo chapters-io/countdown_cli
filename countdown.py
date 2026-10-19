@@ -1,8 +1,28 @@
 import time
 import sys
-from tqdm import tqdm
 import os
 import msvcrt
+
+
+def check_python_version():
+    """
+    Refuses to run on anything other than CPython 3.13.
+
+    Called before the third-party imports below, so a wrong interpreter gets a
+    clear message instead of an ImportError: pygame has no prebuilt wheels for
+    3.14+, so it will not even be present on a newer interpreter.
+    """
+    if sys.version_info[:2] == (3, 13):
+        return
+    print("Error: countdown-cli requires Python 3.13, but this is "
+          + ".".join(map(str, sys.version_info[:3])) + ".")
+    print("Use Python 3.13, then run restore.bat to install dependencies.")
+    sys.exit(1)
+
+
+check_python_version()
+
+from tqdm import tqdm
 import pygame
 
 class CountdownTimer:
@@ -83,11 +103,11 @@ def countdown(minutes, info):
     timer = CountdownTimer(minutes, info)
     timer.run()
 
-if __name__ == "__main__":
+def main():
     pygame.init()
     os.system('cls' if os.name == 'nt' else 'clear')
     if len(sys.argv) < 2:
-        print("Usage: python countdown.py <minutes>")
+        print("Usage: python countdown.py <minutes> <info>")
         sys.exit(1)
 
     try:
@@ -100,4 +120,8 @@ if __name__ == "__main__":
         sys.exit(1)
 
     print("Press 'p' to pause, 'c' to continue, and 'x' to stop.")
-    countdown(minutes , info)
+    countdown(minutes, info)
+
+
+if __name__ == "__main__":
+    main()

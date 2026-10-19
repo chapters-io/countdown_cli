@@ -1,3 +1,5 @@
 {
-    "kiroAgent.configureMCP": "Disabled"
+    "kiroAgent.configureMCP": "Disabled",
+    "python.defaultInterpreterPath": "C:\\Python313\\python.exe",
+    "python.terminal.activateEnvironment": true
 }
