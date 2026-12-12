@@ -2,7 +2,8 @@
 
 **Verdict: yes, done.** The project now runs on **Python 3.15.2** (the newest
 interpreter on this machine) with no upper version cap. Verified end to end on
-branch `feature/upgrade`.
+branch `feature/upgrade`. See `testing.md` for the automated and manual test
+suite that goes with this change.
 
 ## What was blocking it
 
