@@ -2,7 +2,8 @@
 REM Restores countdown-cli's dependencies.
 REM
 REM Installs into the active Python environment when that environment is
-REM CPython 3.13. Otherwise falls back to .\.venv, creating it if needed.
+REM CPython 3.13 or newer. Otherwise falls back to .\.venv, creating it with
+REM the newest interpreter the py launcher can find.
 REM Works from any directory and from PowerShell, because it never relies on
 REM activation having happened first.
 
@@ -10,23 +11,40 @@ setlocal
 cd /d "%~dp0"
 
 set "PY="
-python -c "import sys; sys.exit(0 if sys.version_info[:2] == (3,13) else 1)" >nul 2>&1
+python -c "import sys; sys.exit(0 if sys.version_info >= (3,13) else 1)" >nul 2>&1
 if not errorlevel 1 set "PY=python"
 
-if not defined PY (
-    if exist ".venv\Scripts\python.exe" (
+REM A venv whose base interpreter was uninstalled still has a python.exe that
+REM fails to start. Detect that instead of installing into a dead environment.
+if not defined PY if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" -c "import sys; sys.exit(0 if sys.version_info >= (3,13) else 1)" >nul 2>&1
+    if not errorlevel 1 (
         set "PY=.venv\Scripts\python.exe"
     ) else (
-        echo No CPython 3.13 active. Creating .venv...
-        py -3.13 -m venv .venv
-        if errorlevel 1 (
-            echo.
-            echo ERROR: could not create .venv.
-            echo Run "py -0p" to confirm Python 3.13 is installed.
-            exit /b 1
-        )
-        set "PY=.venv\Scripts\python.exe"
+        echo Existing .venv is stale ^(its base interpreter is gone^). Rebuilding...
+        rmdir /s /q ".venv"
     )
+)
+
+if not defined PY (
+    for %%V in (3.15 3.14 3.13) do (
+        if not defined PY (
+            py -%%V -c "import sys" >nul 2>&1
+            if not errorlevel 1 (
+                echo Creating .venv on Python %%V...
+                py -%%V -m venv .venv
+                if not errorlevel 1 set "PY=.venv\Scripts\python.exe"
+            )
+        )
+    )
+)
+
+if not defined PY (
+    echo.
+    echo ERROR: no CPython 3.13 or newer found.
+    echo Install the latest Python from https://www.python.org/downloads/ and retry.
+    echo If it is already installed, run "py -0p" to see what the launcher finds.
+    exit /b 1
 )
 
 echo Using interpreter: %PY%
@@ -41,7 +59,7 @@ REM Verified for real, with stderr visible, so a genuine failure is readable.
 if errorlevel 1 goto :fail
 
 echo.
-echo Done. Run: countdown-timer ^<minutes^> ^<info^>
+echo Done. Run: countdown-timer ^<minutes^> [info]
 exit /b 0
 
 :fail

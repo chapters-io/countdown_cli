@@ -1,6 +1,6 @@
 @echo off
-REM Activates the project virtual environment on CPython 3.13.
-REM Creates .venv on first run.
+REM Activates the project virtual environment on CPython 3.13 or newer.
+REM Creates .venv on first run, rebuilding it if its base interpreter is gone.
 REM
 REM Usage: from an existing cmd prompt, run
 REM     call activate.bat
@@ -10,16 +10,34 @@ REM lines are silently skipped (verified: "line 2 after" never printed).
 REM From a plain prompt the bare "activate.bat" is fine.
 REM Double-clicking this file does nothing useful: the window closes and the
 REM activated PATH/VIRTUAL_ENV die with it.
+REM
+REM No setlocal here on purpose: PATH/VIRTUAL_ENV must survive into the caller.
 
 set "VENV_DIR=%~dp0.venv"
 
-if not exist "%VENV_DIR%\Scripts\python.exe" (
-    echo Creating virtual environment on Python 3.13...
-    py -3.13 -m venv "%VENV_DIR%"
+if exist "%VENV_DIR%\Scripts\python.exe" (
+    "%VENV_DIR%\Scripts\python.exe" -c "import sys; sys.exit(0 if sys.version_info >= (3,13) else 1)" >nul 2>&1
     if errorlevel 1 (
+        echo Existing virtual environment is stale ^(its base interpreter is gone^).
+        echo Rebuilding it...
+        rmdir /s /q "%VENV_DIR%"
+    )
+)
+
+if not exist "%VENV_DIR%\Scripts\python.exe" (
+    echo Creating virtual environment with the newest installed Python...
+    for %%V in (3.15 3.14 3.13) do (
+        if not exist "%VENV_DIR%\Scripts\python.exe" (
+            py -%%V -m venv "%VENV_DIR%" >nul 2>&1
+        )
+    )
+    if not exist "%VENV_DIR%\Scripts\python.exe" (
+        py -3 -m venv "%VENV_DIR%" >nul 2>&1
+    )
+    if not exist "%VENV_DIR%\Scripts\python.exe" (
         echo.
         echo ERROR: could not create the virtual environment.
-        echo Run "py -0p" to check that Python 3.13 is installed.
+        echo Install the latest Python and run "py -0p" to confirm it is visible.
         exit /b 1
     )
     echo Virtual environment created.
@@ -33,15 +51,16 @@ if errorlevel 1 (
     exit /b 1
 )
 
-REM Safety net: confirm we really are on 3.13 before anyone installs anything.
-python -c "import sys; sys.exit(0 if sys.version_info[:2] == (3,13) else 1)" >nul 2>&1
+REM Safety net: confirm the environment is new enough before installing anything.
+python -c "import sys; sys.exit(0 if sys.version_info >= (3,13) else 1)" >nul 2>&1
 if errorlevel 1 (
     echo.
-    echo ERROR: activated environment is not Python 3.13.
+    echo ERROR: activated environment is older than Python 3.13.
     echo Delete the .venv folder and run this script again.
     exit /b 1
 )
 
-echo Active Python: 3.13  ^(env: %VIRTUAL_ENV%^)
+for /f "delims=" %%v in ('python -c "import sys;print('.'.join(map(str, sys.version_info[:2])))"') do set "PYVER=%%v"
+echo Active Python: %PYVER%  ^(env: %VIRTUAL_ENV%^)
 echo Now run: restore.bat
 exit /b 0

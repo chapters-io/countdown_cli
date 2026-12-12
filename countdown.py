@@ -2,21 +2,23 @@ import time
 import sys
 import os
 import msvcrt
+from pathlib import Path
 
 
 def check_python_version():
     """
-    Refuses to run on anything other than CPython 3.13.
+    Refuses to run on interpreters older than Python 3.13.
 
-    Called before the third-party imports below, so a wrong interpreter gets a
-    clear message instead of an ImportError: pygame has no prebuilt wheels for
-    3.14+, so it will not even be present on a newer interpreter.
+    Called before the third-party imports below, so an old interpreter gets a
+    clear message instead of an ImportError. Newer releases are supported: the
+    audio dependency is pygame-ce (the maintained pygame fork), which ships
+    wheels for current CPython versions, unlike upstream pygame.
     """
-    if sys.version_info[:2] == (3, 13):
+    if sys.version_info >= (3, 13):
         return
-    print("Error: countdown-cli requires Python 3.13, but this is "
+    print("Error: countdown-cli requires Python 3.13 or newer, but this is "
           + ".".join(map(str, sys.version_info[:3])) + ".")
-    print("Use Python 3.13, then run restore.bat to install dependencies.")
+    print("Install the latest Python, then run restore.bat to install dependencies.")
     sys.exit(1)
 
 
@@ -24,6 +26,13 @@ check_python_version()
 
 from tqdm import tqdm
 import pygame
+
+
+def sound_path():
+    """Locate xylophone.mp3 next to this module, falling back to the cwd."""
+    candidate = Path(__file__).resolve().with_name("xylophone.mp3")
+    return candidate if candidate.exists() else Path("xylophone.mp3")
+
 
 class CountdownTimer:
     def __init__(self, minutes, info = ""):
@@ -59,7 +68,11 @@ class CountdownTimer:
             return False
         self.stopped = True
         self.pbar.write("Stopping...")
-        pygame.mixer.music.stop()
+        try:
+            pygame.mixer.music.stop()
+        except pygame.error:
+            # Mixer never started (no audio device): nothing to silence.
+            pass
         sys.exit(0)
 
     def run(self):
@@ -67,7 +80,7 @@ class CountdownTimer:
             self.pbar.set_description("Countdown " + self.info)
             while self.pbar.n > 0 and not self.stopped:
                 if msvcrt.kbhit():
-                    key = msvcrt.getch().decode('utf-8').lower()
+                    key = msvcrt.getch().decode('utf-8', errors='ignore').lower()
                     if key == 'p':
                         self.pause()
                     elif key == 'c':
@@ -82,12 +95,16 @@ class CountdownTimer:
                     time.sleep(0.1)
 
         if not self.stopped:
-            pygame.mixer.music.load('xylophone.mp3')
-            pygame.mixer.music.play(loops=-1)
+            try:
+                pygame.mixer.music.load(str(sound_path()))
+                pygame.mixer.music.play(loops=-1)
+            except pygame.error as exc:
+                # No audio device, or a broken MP3: keep the timer usable.
+                self.pbar.write("Could not play the alarm sound: " + str(exc))
             self.pbar.write("Countdown finished. Press 'x' to stop the sound and exit.")
             while True:
                 if msvcrt.kbhit():
-                    key = msvcrt.getch().decode('utf-8').lower()
+                    key = msvcrt.getch().decode('utf-8', errors='ignore').lower()
                     if key == 'x':
                         self.stop(confirm=False)
                 time.sleep(0.1)
@@ -107,12 +124,12 @@ def main():
     pygame.init()
     os.system('cls' if os.name == 'nt' else 'clear')
     if len(sys.argv) < 2:
-        print("Usage: python countdown.py <minutes> <info>")
+        print("Usage: python countdown.py <minutes> [info]")
         sys.exit(1)
 
     try:
         minutes = float(sys.argv[1])
-        info = sys.argv[2]
+        info = sys.argv[2] if len(sys.argv) > 2 else ""
         if minutes <= 0:
             raise ValueError
     except ValueError:
